@@ -30,10 +30,10 @@
       margin-bottom: 12px;
     }
     .card{
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #fff;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: #fff;
     }
     .field{
       display:flex;
@@ -133,6 +133,16 @@
       color: var(--muted);
       font-size: 13px;
     }
+    .choice.correct{
+        background: #2ecc71;
+        border-color: #27ae60;
+        color: #fff;
+    }
+    .choice.wrong{
+        background: #e74c3c;
+        border-color: #c0392b;
+        color: #fff;
+    }
     .big{
       font-size: 16px;
       font-weight: 800;
@@ -152,7 +162,7 @@
     </div>
 
     <div class="status">
-      <span class="pill">Zeit: <span id="time" class="big">00:00.0</span></span>
+      <span class="pill">Zeit: <span id="time" class="big">00:00</span></span>
       <span class="pill">Richtig: <span id="correctCount">0</span>/<span id="totalCount">0</span></span>
       <span class="pill">Status: <span id="runState">bereit</span></span>
     </div>
@@ -204,7 +214,7 @@
     const m = Math.floor(total / 60000);
     const s = Math.floor((total % 60000) / 1000);
     const d = Math.floor((total % 1000) / 100); // tenths
-    return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${d}`;
+    return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
   }
 
   function setRunState(text){
@@ -323,8 +333,16 @@
     if (t.solved) return;
     if (now < t.lockedUntil) return;
 
+    // Angeklickten Button ermitteln
+    const row = grid.querySelector(`.row[data-task-index="${idx}"]`);
+    const clickedBtn = [...row.querySelectorAll(".choice")]
+    .find(b => b.textContent === letter);
+
+
     if (letter === t.correctLetter){
       t.solved = true;
+      clickedBtn.classList.add("correct"); //Button grün färben
+
       updateRowState(idx, "ok");
       refreshRowButtons(idx);
       updateCounters();
@@ -338,6 +356,7 @@
       }
     } else {
       updateRowState(idx, "bad");
+      clickedBtn.classList.add("wrong");
       t.lockedUntil = now + LOCK_MS;
       refreshRowButtons(idx);
       setTimeout(() => {
@@ -377,7 +396,7 @@
     running = false;
     cancelAnimationFrame(rafId);
     rafId = 0;
-    timeEl.textContent = "00:00.0";
+    timeEl.textContent = "00:00";
     setRunState("bereit");
 
     btnStart.disabled = false;
@@ -395,7 +414,7 @@
 
     cancelAnimationFrame(rafId);
     rafId = 0;
-    timeEl.textContent = "00:00.0";
+    timeEl.textContent = "00:00";
     setRunState("bereit");
     render();
   }
