@@ -159,6 +159,9 @@
       <button id="btnInit">Initialisieren</button>
       <button id="btnStart" disabled>Start</button>
       <button id="btnReset" disabled>Zurücksetzen</button>
+      <select id="selYear" disabled></select>
+      <select id="selGrade" disabled></select>
+      <button id="btnUsePreset" disabled>Übernehmen</button>
     </div>
 
     <div class="status">
@@ -194,13 +197,68 @@
   const totalCountEl = $("#totalCount");
   const runStateEl = $("#runState");
 
-  const letters = ["A","B","C","D","E"];
+    const letters = ["A", "B", "C", "D", "E"];
+
+    // Beispiel-Struktur: solutions[year][grade] = "ABCDE..."
+    // Du ersetzt das Objekt später durch deine echten Daten:
+    const solutions = {
+        "2025": {
+            "3-4": "DCAEABDEEEBEACBDDBBCDCAC",
+            "5-6": "EBDAABBCBEDDBCDACCBEDADB",
+            "7-8": "DEBABEBCAEACBDDDABEBDACBCDBEAD"
+        },
+        "2024": {
+            "3-4": "ADBD... (hier echt einsetzen)"
+        }
+    };
+
+    const selYear = $("#selYear");
+    const selGrade = $("#selGrade");
+    const btnUsePreset = $("#btnUsePreset");
+
+
 
   let solution = "";          // normalized string
   let tasks = [];             // [{id, correctLetter, solved, lockedUntil}]
   let running = false;
   let startTs = 0;
   let rafId = 0;
+
+
+  function fillYearOptions(){
+  selYear.innerHTML = "";
+  const years = Object.keys(solutions).sort((a,b) => Number(b)-Number(a));
+
+  selYear.append(new Option("Jahr wählen…", "", true, true));
+  years.forEach(y => selYear.append(new Option(y, y)));
+
+  selYear.disabled = false;
+  selGrade.disabled = true;
+  btnUsePreset.disabled = true;
+}
+
+function fillGradeOptions(year){
+  selGrade.innerHTML = "";
+  selGrade.append(new Option("Klassenstufe…", "", true, true));
+
+  const grades = Object.keys(solutions[year] || {});
+  grades.forEach(g => selGrade.append(new Option(g, g)));
+
+  selGrade.disabled = false;
+  btnUsePreset.disabled = true;
+}
+
+function usePreset(){
+  const y = selYear.value;
+  const g = selGrade.value;
+  if (!y || !g) return;
+
+  const code = solutions[y][g];
+  solutionInput.value = code;
+  // optional: direkt initialisieren
+  // initFromInput();
+}
+
 
   function normalizeSolution(raw){
     return (raw || "")
@@ -460,6 +518,25 @@
             // falls Browser blockt (selten nach User-Interaktion)
         });
     }
+
+// Events
+selYear.addEventListener("change", () => {
+  const y = selYear.value;
+  if (!y){
+    selGrade.disabled = true;
+    btnUsePreset.disabled = true;
+    return;
+  }
+  fillGradeOptions(y);
+});
+
+selGrade.addEventListener("change", () => {
+  btnUsePreset.disabled = !selGrade.value;
+});
+
+btnUsePreset.addEventListener("click", usePreset);
+// einmal initial befüllen
+fillYearOptions();
 
 
   // Buttons
