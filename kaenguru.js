@@ -1,6 +1,6 @@
 (() => {
     // ====== Parameter ======
-    const LOCK_MS = 30000;            // Sperrzeit nach falscher Antwort [ms]
+    const LOCK_MS = 120000;            // Sperrzeit nach falscher Antwort [ms]
     const SHOW_WRONG_FLASH_MS = 2000; // wie lange "rot" sichtbar bleibt (optisch)
     // =======================
 
