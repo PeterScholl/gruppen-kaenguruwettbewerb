@@ -64,7 +64,7 @@
         const code = solutions[y][g];
         solutionInput.value = code;
         // optional: direkt initialisieren
-        // initFromInput();
+        initFromInput();
     }
 
 
