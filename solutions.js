@@ -1,4 +1,5 @@
 // Beispiel-Struktur: solutions[year][grade] = "ABCDE..."
+// Mehrere richtige Antworten für eine Aufgabe in eckige Klammern: "AB[CD]E..."
 window.KAENGURU_SOLUTIONS = {
     "2026": {
         "3-4":   "BEDDABACACCBEDDBDADCEDBA",
@@ -38,7 +39,7 @@ window.KAENGURU_SOLUTIONS = {
     "2021": {
         "3-4": "CACBEDBBCDDAEDAEADEBEDEC",
         "5-6": "DBAAACCDCEBDADEDCAACBEDC",
-        "7-8": "CDECBAAAEBDEBAEDBCDCDEABBDECDB",
+        "7-8": "CDECBAAAEB[DA]EBAEDBCDCDEABBDECDB",
         "9-10": "BDACDCBCDEBCAACEAECEEBADBCDBAB",
         "11-13": "EBACAEEDBCDCDDEADEABBEDCEBDABB"
     },
@@ -71,7 +72,7 @@ window.KAENGURU_SOLUTIONS = {
         "11-13": "CADCBACBBC EAABDDBCEB DDEED EDACB"
     },
     "2016": {
-        "3-4": "EAECDDBD CEEBBCAB DAACEEDD",
+        "3-4": "EAECDDBD CEE[BA]BCAB DAACEEDD",
         "5-6": "DCEACBBC ECBDACAE DADBDBEC",
         "7-8": "CADAEACCBB CCBBEEADBD BEBDDBACEA",
         "9-10": "CDBDCBAADD EEBCABDEEA EEADBCDBDA",

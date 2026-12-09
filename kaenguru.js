@@ -29,8 +29,8 @@
     const btnInfo = $("#btnInfo");
     const infoDialog = $("#infoDialog");
 
-    let solution = "";          // normalized string
-    let tasks = [];             // [{id, correctLetter, solved, lockedUntil, excluded}]
+    let solution = null;        // [["A"], ["B","D"], ...] – richtige Antworten je Aufgabe
+    let tasks = [];             // [{id, correctLetters, solved, lockedUntil, excluded}]
     let running = false;
     let finished = false;
     let startTs = 0;
@@ -97,11 +97,27 @@
     }
 
 
-    function normalizeSolution(raw) {
-        return (raw || "")
-            .toUpperCase()
-            .replace(/\s+/g, "")
-            .replace(/[^A-E]/g, "");
+    // Zerlegt den Lösungscode in eine Liste von Antwortmengen.
+    // "AB[CD]E" => [["A"], ["B"], ["C","D"], ["E"]]  – [..] = mehrere richtige Antworten
+    // Leerzeichen und ungültige Zeichen werden ignoriert.
+    function parseSolution(raw) {
+        const cleaned = (raw || "").toUpperCase().replace(/[^A-E\[\]]/g, "");
+        const result = [];
+        let group = null;
+        for (const ch of cleaned) {
+            if (ch === "[") {
+                group = [];
+            } else if (ch === "]") {
+                if (group && group.length) result.push([...new Set(group)]);
+                group = null;
+            } else if (group) {
+                group.push(ch);
+            } else {
+                result.push([ch]);
+            }
+        }
+        if (group && group.length) result.push([...new Set(group)]); // nicht geschlossene Klammer
+        return result;
     }
 
     function formatTime(ms) {
@@ -273,7 +289,7 @@
             .find(b => b.textContent === letter);
 
 
-        if (letter === t.correctLetter) {
+        if (t.correctLetters.includes(letter)) {
             t.solved = true;
             clickedBtn.classList.add("correct"); //Button grün färben
             playWinMelody();
@@ -308,14 +324,16 @@
 
     function initFromInput() {
         const raw = solutionInput.value;
-        const norm = normalizeSolution(raw);
+        const parsed = parseSolution(raw);
 
-        if (!(norm.length === 24 || norm.length === 30)) {
-            alert("Bitte genau 24 oder 30 gültige Zeichen (A–E) eingeben. Leerzeichen werden ignoriert.");
+        if (!(parsed.length === 24 || parsed.length === 30)) {
+            alert("Bitte genau 24 oder 30 Antworten (A–E) eingeben. Leerzeichen werden ignoriert.\n" +
+                "Mehrere richtige Antworten für eine Aufgabe in eckige Klammern setzen, z. B. [BA].\n" +
+                `Erkannt: ${parsed.length} Antworten.`);
             return;
         }
 
-        solution = norm;
+        solution = parsed;
         // Lösung verbergen & sperren
         solutionInput.type = "password";
         solutionInput.disabled = true;
@@ -324,7 +342,7 @@
 
         tasks = ids.map((id, i) => ({
             id,
-            correctLetter: solution[i],
+            correctLetters: solution[i],
             solved: false,
             lockedUntil: 0,
             excluded: false

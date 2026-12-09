@@ -1,5 +1,7 @@
 # Känguru – Interaktive Team-Lösung
 
+**▶ Direkt im Browser nutzen:** <https://spiele.unterrichtsportal.org/kaenguru/kaenguru1.html>
+
 Eine kleine Web-App, mit der Schülergruppen Aufgaben des Mathematik-Wettbewerbs
 [Känguru der Mathematik](https://www.mathe-kaenguru.de/) im Team lösen und ihre Antworten sofort überprüfen
 können. Die App zeigt nur an, ob eine Antwort richtig ist, und misst die Zeit. Die Aufgaben selbst liegen
@@ -7,7 +9,9 @@ z. B. ausgedruckt oder über die [Aufgabensammlung](https://www.mathe-kaenguru.d
 
 ## Nutzung
 
-Es ist keine Installation nötig. `kaenguru1.html` im Browser öffnen, z. B. lokal oder über GitHub Pages.
+Es ist keine Installation nötig. Am einfachsten öffnet man die
+[Online-Version](https://spiele.unterrichtsportal.org/kaenguru/kaenguru1.html). Alternativ kann man das Repository
+herunterladen und `kaenguru1.html` lokal im Browser öffnen.
 
 1. **Lösungscode festlegen:** Entweder den Code (24 oder 30 Buchstaben A–E) eingeben und
    **Initialisieren** klicken. Oder **Jahr** und **Klassenstufe** auswählen und **Übernehmen** klicken.
@@ -24,13 +28,15 @@ dezente Hintergrundmusik ein (sie wird im Browser erzeugt).
 
 ## Lösungen ergänzen
 
-Die Lösungscodes stehen in [`solutions.js`](solutions.js), sortiert nach Jahr und Klassenstufe. Neue Jahrgänge
+Die Lösungscodes stehen in [`solutions.js`](solutions.js), sortiert nach Jahr und Klassenstufe. Leerzeichen
+werden ignoriert. Werden für eine Aufgabe mehrere Antworten als richtig gewertet, kommen sie in eckige Klammern,
+z. B. `CEE[BA]BCAB` (B4 = B oder A). Das geht auch bei der Eingabe in der App. Neue Jahrgänge
 bitte erst eintragen, wenn der Känguru-Verein die offiziellen Lösungen veröffentlicht hat.
 
 ## Dateien
 
 | Datei | Inhalt |
-|---|---|
+| --- | --- |
 | `kaenguru1.html` | Oberfläche |
 | `kaenguru.js` | Programmlogik |
 | `kaenguru.css` | Gestaltung |
