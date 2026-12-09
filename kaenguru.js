@@ -1,6 +1,6 @@
 (() => {
     // ====== Parameter ======
-    const LOCK_MS = 120000;            // Sperrzeit nach falscher Antwort [ms]
+    const DEFAULT_LOCK_MS = 120000;    // Standard-Sperrzeit nach falscher Antwort [ms]
     const SHOW_WRONG_FLASH_MS = 2000; // wie lange "rot" sichtbar bleibt (optisch)
     // =======================
 
@@ -24,13 +24,42 @@
     const selGrade = $("#selGrade");
     const btnUsePreset = $("#btnUsePreset");
 
-
+    const lockSecInput = $("#lockSec");
+    const selectBar = $("#selectBar");
+    const btnInfo = $("#btnInfo");
+    const infoDialog = $("#infoDialog");
 
     let solution = "";          // normalized string
-    let tasks = [];             // [{id, correctLetter, solved, lockedUntil}]
+    let tasks = [];             // [{id, correctLetter, solved, lockedUntil, excluded}]
     let running = false;
+    let finished = false;
     let startTs = 0;
     let rafId = 0;
+    let lockMs = DEFAULT_LOCK_MS;
+
+    // Auswahl nur vor dem Start möglich
+    const canEditSelection = () => tasks.length > 0 && !running && !finished;
+    const activeTasks = () => tasks.filter(t => !t.excluded);
+    const allActiveSolved = () => {
+        const a = activeTasks();
+        return a.length > 0 && a.every(t => t.solved);
+    };
+
+    function readLockMs() {
+        const sec = Number(lockSecInput.value);
+        if (!Number.isFinite(sec) || sec < 0) {
+            lockSecInput.value = String(DEFAULT_LOCK_MS / 1000);
+            return DEFAULT_LOCK_MS;
+        }
+        return Math.round(sec * 1000);
+    }
+
+    function updateControls() {
+        const editable = canEditSelection();
+        selectBar.hidden = !editable;
+        lockSecInput.disabled = running;
+        grid.classList.toggle("running", running || finished);
+    }
 
 
     function fillYearOptions() {
@@ -88,16 +117,19 @@
     }
 
     function updateCounters() {
-        const correct = tasks.filter(t => t.solved).length;
+        const active = activeTasks();
+        const correct = active.filter(t => t.solved).length;
         correctCountEl.textContent = String(correct);
-        totalCountEl.textContent = String(tasks.length);
+        totalCountEl.textContent = String(active.length);
     }
 
     function stopTimer() {
         running = false;
+        finished = true;
         cancelAnimationFrame(rafId);
         rafId = 0;
         setRunState("fertig");
+        updateControls();
     }
 
     function tick() {
@@ -106,7 +138,7 @@
         timeEl.textContent = formatTime(now - startTs);
 
         // Auto-stop if all solved
-        if (tasks.length && tasks.every(t => t.solved)) {
+        if (allActiveSolved()) {
             stopTimer();
             return;
         }
@@ -118,6 +150,7 @@
         running = true;
         startTs = performance.now();
         setRunState("läuft");
+        updateControls();
         rafId = requestAnimationFrame(tick);
     }
 
@@ -142,15 +175,30 @@
     function render() {
         clearGrid();
         const frag = document.createDocumentFragment();
+        const editable = canEditSelection();
 
         tasks.forEach((t, idx) => {
             const row = document.createElement("div");
             row.className = "row";
+            if (t.excluded) row.classList.add("excluded");
             row.dataset.taskIndex = String(idx);
 
-            const label = document.createElement("div");
+            const label = document.createElement(editable ? "label" : "div");
             label.className = "label";
-            label.textContent = t.id;
+            if (editable) {
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.checked = !t.excluded;
+                cb.title = "Aufgabe im Wettbewerb verwenden";
+                cb.addEventListener("change", () => {
+                    t.excluded = !cb.checked;
+                    row.classList.toggle("excluded", t.excluded);
+                    updateCounters();
+                    updateGroupToggles();
+                });
+                label.appendChild(cb);
+            }
+            label.appendChild(document.createTextNode(t.id));
 
             const choices = document.createElement("div");
             choices.className = "choices";
@@ -160,7 +208,7 @@
                 b.className = "choice";
                 b.type = "button";
                 b.textContent = letter;
-                b.disabled = !running || t.solved || (performance.now() < t.lockedUntil);
+                b.disabled = !running || t.solved || t.excluded || (performance.now() < t.lockedUntil);
 
                 b.addEventListener("click", () => handleAnswer(idx, letter));
                 choices.appendChild(b);
@@ -173,6 +221,26 @@
 
         grid.appendChild(frag);
         updateCounters();
+        updateControls();
+        updateGroupToggles();
+    }
+
+    // Block-Checkboxen: an / aus / teilweise (indeterminate)
+    function updateGroupToggles() {
+        selectBar.querySelectorAll("input[data-group]").forEach(cb => {
+            const groupTasks = tasks.filter(t => t.id.startsWith(cb.dataset.group));
+            const active = groupTasks.filter(t => !t.excluded).length;
+            cb.checked = groupTasks.length > 0 && active === groupTasks.length;
+            cb.indeterminate = active > 0 && active < groupTasks.length;
+        });
+    }
+
+    function setGroup(group, enabled) {
+        if (!canEditSelection()) return;
+        tasks.forEach(t => {
+            if (t.id.startsWith(group)) t.excluded = !enabled;
+        });
+        render();
     }
 
     function updateRowState(idx, stateClass) {
@@ -188,7 +256,7 @@
         if (!row) return;
         const now = performance.now();
         row.querySelectorAll("button.choice").forEach(btn => {
-            btn.disabled = !running || t.solved || (now < t.lockedUntil);
+            btn.disabled = !running || t.solved || t.excluded || (now < t.lockedUntil);
         });
     }
 
@@ -196,7 +264,7 @@
         if (!running) return;
         const t = tasks[idx];
         const now = performance.now();
-        if (t.solved) return;
+        if (t.solved || t.excluded) return;
         if (now < t.lockedUntil) return;
 
         // Angeklickten Button ermitteln
@@ -214,7 +282,7 @@
             refreshRowButtons(idx);
             updateCounters();
 
-            if (tasks.every(x => x.solved)) {
+            if (allActiveSolved()) {
                 // final time update right before stop
                 timeEl.textContent = formatTime(performance.now() - startTs);
                 stopTimer();
@@ -226,7 +294,7 @@
         } else {
             updateRowState(idx, "bad");
             clickedBtn.classList.add("wrong");
-            t.lockedUntil = now + LOCK_MS;
+            t.lockedUntil = now + lockMs;
             refreshRowButtons(idx);
             setTimeout(() => {
                 // row back to neutral if not solved
@@ -234,7 +302,7 @@
                 refreshRowButtons(idx);
             }, Math.max(SHOW_WRONG_FLASH_MS, 50));
             // also re-enable after lock
-            setTimeout(() => refreshRowButtons(idx), LOCK_MS + 20);
+            setTimeout(() => refreshRowButtons(idx), lockMs + 20);
         }
     }
 
@@ -258,11 +326,13 @@
             id,
             correctLetter: solution[i],
             solved: false,
-            lockedUntil: 0
+            lockedUntil: 0,
+            excluded: false
         }));
 
         // Reset state
         running = false;
+        finished = false;
         cancelAnimationFrame(rafId);
         rafId = 0;
         timeEl.textContent = "00:00";
@@ -279,6 +349,7 @@
         if (!solution) return;
         tasks.forEach(t => { t.solved = false; t.lockedUntil = 0; });
         running = false;
+        finished = false;
         solutionInput.type = "text";
         solutionInput.disabled = false;
 
@@ -286,6 +357,8 @@
         rafId = 0;
         timeEl.textContent = "00:00";
         setRunState("bereit");
+        btnStart.disabled = false;
+        btnStart.classList.add("btn-start-attention");
         render();
     }
 
@@ -351,13 +424,32 @@
     // Buttons
     btnInit.addEventListener("click", initFromInput);
     btnStart.addEventListener("click", () => {
-        if (!tasks.length) return;
+        if (!tasks.length || running || finished) return;
+        if (!activeTasks().length) {
+            alert("Bitte mindestens eine Aufgabe auswählen.");
+            return;
+        }
+        lockMs = readLockMs();
         startTimer();
+        btnStart.disabled = true;
         btnStart.classList.remove("btn-start-attention");
-        // enable buttons
-        tasks.forEach((_, i) => refreshRowButtons(i));
+        // Auswahl-Häkchen ausblenden, Antwort-Buttons freigeben
+        render();
     });
     btnReset.addEventListener("click", resetAll);
+
+    // Aufgabenauswahl
+    selectBar.addEventListener("change", (e) => {
+        const cb = e.target.closest("input[data-group]");
+        if (cb) setGroup(cb.dataset.group, cb.checked);
+    });
+
+    // Info-Dialog
+    btnInfo.addEventListener("click", () => infoDialog.showModal());
+    infoDialog.addEventListener("click", (e) => {
+        // Klick auf den Hintergrund schließt den Dialog
+        if (e.target === infoDialog) infoDialog.close();
+    });
 
     // Enter key = Initialisieren
     solutionInput.addEventListener("keydown", (e) => {

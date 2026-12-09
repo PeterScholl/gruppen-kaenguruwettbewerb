@@ -199,3 +199,129 @@
         font-size: 16px;
         font-weight: 800;
     }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    /* Sperrzeit-Einstellung */
+    .lock-setting {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+    }
+
+    .lock-setting input {
+        width: 70px;
+        padding: 7px 8px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+    }
+
+    /* Info-Button */
+    .btn-info {
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        margin-left: 6px;
+        vertical-align: middle;
+        border-radius: 50%;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1;
+        color: #2563eb;
+        border-color: #93c5fd;
+    }
+
+    /* Info-Dialog */
+    .info-dialog {
+        max-width: 560px;
+        width: calc(100% - 32px);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 22px;
+        color: var(--ink);
+        line-height: 1.45;
+        font-size: 14px;
+    }
+
+    .info-dialog::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+    }
+
+    .info-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+    }
+
+    .info-dialog ol {
+        padding-left: 20px;
+        margin: 0 0 10px;
+    }
+
+    .info-dialog li {
+        margin-bottom: 6px;
+    }
+
+    .info-dialog form {
+        text-align: right;
+    }
+
+    /* Aufgabenauswahl */
+    .select-bar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    .select-bar[hidden] {
+        display: none;
+    }
+
+    .group-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--btn);
+        cursor: pointer;
+        font-weight: 600;
+        user-select: none;
+    }
+
+    .group-toggle:hover {
+        background: var(--btnHover);
+    }
+
+    .label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    label.label {
+        cursor: pointer;
+    }
+
+    .row.excluded {
+        opacity: 0.4;
+        background: var(--neutral);
+    }
+
+    .row.excluded .label {
+        text-decoration: line-through;
+    }
+
+    /* Im Wettbewerb gestrichene Aufgaben ausblenden */
+    .grid.running .row.excluded {
+        display: none;
+    }

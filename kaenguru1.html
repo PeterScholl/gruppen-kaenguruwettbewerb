@@ -8,7 +8,8 @@
 
 </head>
 <body>
-  <h1><a href="https://www.mathe-kaenguru.de/chronik/aufgaben/index.html" target="_blank" rel="noopener noreferrer">Känguru</a> – Interaktive Team-Lösung</h1>
+  <h1><a href="https://www.mathe-kaenguru.de/chronik/aufgaben/index.html" target="_blank" rel="noopener noreferrer">Känguru</a> – Interaktive Team-Lösung
+    <button id="btnInfo" class="btn-info" title="Bedienungshinweise" aria-label="Bedienungshinweise">i</button></h1>
 
   <div class="card">
     <div class="field">
@@ -21,6 +22,10 @@
       <select id="selGrade" disabled></select>
       <button id="btnUsePreset" disabled>Übernehmen</button>
       <button id="btnMusic">🎵</button>
+      <label class="lock-setting" title="Sperrzeit nach einer falschen Antwort">
+        Sperrzeit
+        <input id="lockSec" type="number" min="0" max="3600" step="10" value="120" /> s
+      </label>
 
     </div>
 
@@ -30,13 +35,45 @@
       <span class="pill">Status: <span id="runState">bereit</span></span>
     </div>
 
+    <div id="selectBar" class="select-bar" hidden>
+      <span>Aufgabenauswahl:</span>
+      <label class="group-toggle"><input type="checkbox" data-group="A" checked /> Block A</label>
+      <label class="group-toggle"><input type="checkbox" data-group="B" checked /> Block B</label>
+      <label class="group-toggle"><input type="checkbox" data-group="C" checked /> Block C</label>
+      <span class="muted">– oder einzelne Aufgaben per Häkchen an-/abwählen</span>
+    </div>
+
     <div class="hint">
-      Ablauf: Lösungscode eingeben → <b>Initialisieren</b> → (wenn alle bereit) <b>Start</b>.
-      Bei falscher Antwort wird die Aufgabe kurz gesperrt.
+      Ablauf: Lösungscode eingeben → <b>Initialisieren</b> → ggf. Aufgaben abwählen &amp; Sperrzeit anpassen → <b>Start</b>.
+      Bei falscher Antwort wird die Aufgabe für die eingestellte Sperrzeit gesperrt.
     </div>
   </div>
 
   <div id="grid" class="grid"></div>
+
+  <dialog id="infoDialog" class="info-dialog">
+    <h2>Bedienung</h2>
+    <ol>
+      <li><b>Lösungscode festlegen:</b> Entweder den Code (24 oder 30 Buchstaben A–E) eintippen und
+        <b>Initialisieren</b> klicken – oder oben <b>Jahr</b> und <b>Klassenstufe</b> wählen und
+        <b>Übernehmen</b> klicken. Der Code wird danach verborgen.</li>
+      <li><b>Aufgaben auswählen (optional):</b> Vor dem Start können einzelne Aufgaben per Häkchen
+        abgewählt werden. Mit den Häkchen „Block A/B/C“ wird ein ganzer Block an- bzw. abgewählt
+        (ein Strich im Kästchen bedeutet: nur ein Teil des Blocks ist ausgewählt). Abgewählte
+        Aufgaben werden im Wettbewerb ausgeblendet und nicht gezählt.</li>
+      <li><b>Sperrzeit (optional):</b> Legt fest, wie viele Sekunden eine Aufgabe nach einer falschen
+        Antwort gesperrt ist (0 = keine Sperre).</li>
+      <li><b>Start:</b> Die Zeit läuft, jetzt können Antworten angeklickt werden. Richtige Antworten
+        werden grün, falsche rot markiert.</li>
+      <li><b>Ende:</b> Sind alle ausgewählten Aufgaben gelöst, stoppt die Uhr automatisch.</li>
+      <li><b>Zurücksetzen:</b> Setzt Zeit und Antworten zurück; die Auswahl bleibt erhalten.</li>
+    </ol>
+    <p class="muted">🎵 schaltet die Hintergrundmusik ein/aus. Ein Klick auf „Känguru“ in der Überschrift
+      öffnet die Aufgabensammlung.</p>
+    <form method="dialog">
+      <button class="btn-close">Schließen</button>
+    </form>
+  </dialog>
 <audio id="cheerSound" src="applause-cheer-236786.mp3" preload="auto"></audio>
 
 <script src="backgroundMusic.js"></script>
