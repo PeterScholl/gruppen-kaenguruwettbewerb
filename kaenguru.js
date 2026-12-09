@@ -270,6 +270,7 @@
 
         btnStart.disabled = false;
         btnReset.disabled = false;
+        btnStart.classList.add("btn-start-attention");
 
         render();
     }
@@ -352,6 +353,7 @@
     btnStart.addEventListener("click", () => {
         if (!tasks.length) return;
         startTimer();
+        btnStart.classList.remove("btn-start-attention");
         // enable buttons
         tasks.forEach((_, i) => refreshRowButtons(i));
     });
