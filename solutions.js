@@ -1,6 +1,12 @@
 // Beispiel-Struktur: solutions[year][grade] = "ABCDE..."
-// Du ersetzt das Objekt später durch deine echten Daten:
 window.KAENGURU_SOLUTIONS = {
+    "2026": {
+        "3-4":   "BEDDABACACCBEDDBDADCEDBA",
+        "5-6":   "CBEBDCACABEDEACBDDBEBACD",
+        "7-8":   "ACBBEDBDCADEEBCACEDBADCEBDBCCA",
+        "9-10":  "ABDBACCBCEBDCEABEDEDCCDDABDBEA",
+        "11-13": "DBAEBACDDBADEBDEBDCCACDECBCEBA"
+},
     "2025": {
         "3-4": "DCAEABDEEEBEACBDDBBCDCAC",
         "5-6": "EBDAABBCBEDDBCDACCBEDADB",
